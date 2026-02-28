@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validate Resume — ResVerify AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0D1117;--ink-mid:#161C26;--ink-soft:#1E2736;
+  --teal:#1DB8A0;--teal-dim:rgba(29,184,160,0.10);--teal-glow:rgba(29,184,160,0.22);
+  --ash:#8896AA;--light:#E8EDF3;--white:#FFFFFF;
+  --danger:#E05252;--warn:#E08A30;--ok:#1DB87A;
+  --border:rgba(255,255,255,0.07);--border-teal:rgba(29,184,160,0.28);
+  --radius:12px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--ink);color:var(--light);min-height:100vh}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(13,17,23,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:30px;height:30px;background:linear-gradient(135deg,var(--teal),#0D9980);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--white)}
+.logo-text span{color:var(--teal)}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-link{color:var(--ash);text-decoration:none;font-size:13.5px;transition:color .2s}
+.nav-link:hover{color:var(--teal)}
+.nav-user{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--light)}
+.avatar{width:30px;height:30px;background:var(--teal-dim);border:1px solid var(--border-teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--teal);font-weight:600}
+
+/* LAYOUT */
+.page{max-width:1100px;margin:0 auto;padding:48px 32px}
+.page-header{margin-bottom:40px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:'';width:40px;height:1px;background:var(--teal);opacity:.4}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,42px);font-weight:700;color:var(--white);margin-bottom:8px}
+.page-desc{color:var(--ash);font-size:15px;font-weight:300}
+
+/* MAIN GRID */
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+
+/* UPLOAD CARD */
+.card{background:var(--ink-mid);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.card-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h2{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--white)}
+.card-body{padding:24px}
+
+.upload-zone{border:2px dashed rgba(29,184,160,.25);border-radius:14px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .3s;background:rgba(29,184,160,0.03);position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--teal);background:var(--teal-dim)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:44px;margin-bottom:16px}
+.upload-zone h3{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--white);margin-bottom:6px}
+.upload-zone p{font-size:13px;color:var(--ash);margin-bottom:20px}
+.upload-formats{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.fmt{background:rgba(29,184,160,.08);border:1px solid rgba(29,184,160,.2);color:var(--teal);font-size:11px;padding:3px 10px;border-radius:5px;letter-spacing:.06em;text-transform:uppercase}
+
+.file-preview{display:none;margin-top:20px;background:var(--ink);border:1px solid var(--border-teal);border-radius:10px;padding:14px 16px;align-items:center;justify-content:space-between;gap:12px}
+.file-preview.show{display:flex}
+.file-info{display:flex;align-items:center;gap:10px}
+.file-icon{font-size:22px}
+.file-name{font-size:14px;color:var(--white);font-weight:400}
+.file-size{font-size:12px;color:var(--ash);margin-top:2px}
+.remove-file{background:none;border:none;color:var(--ash);cursor:pointer;font-size:18px;transition:color .2s;padding:0}
+.remove-file:hover{color:var(--danger)}
+
+.form-group{margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:500;color:var(--ash);letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;background:var(--ink);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:14px;font-family:'Outfit',sans-serif;color:var(--light);outline:none;transition:all .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-dim)}
+input::placeholder,textarea::placeholder{color:var(--ash);opacity:.4}
+select option{background:var(--ink-mid)}
+textarea{resize:vertical;min-height:80px}
+
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.check-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check-option{background:var(--ink);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s}
+.check-option:hover{border-color:var(--border-teal)}
+.check-option input{accent-color:var(--teal);cursor:pointer}
+.check-option input:checked+span{color:var(--teal)}
+.check-option span{font-size:13px;color:var(--ash);transition:color .2s}
+
+.btn-validate{width:100%;background:var(--teal);color:var(--ink);border:none;border-radius:10px;padding:15px;font-size:15px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.btn-validate:hover{background:#25D4BA;box-shadow:0 8px 28px var(--teal-glow)}
+.btn-validate:disabled{opacity:.5;cursor:not-allowed}
+.btn-validate .spinner{display:none;width:18px;height:18px;border:2px solid rgba(13,17,23,.3);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+.btn-validate.loading .spinner{display:block}
+.btn-validate.loading .btn-text{display:none}
+
+/* RESULTS PANEL */
+.results-empty{padding:48px 24px;text-align:center;color:var(--ash)}
+.results-empty .empty-icon{font-size:48px;margin-bottom:16px;opacity:.4}
+.results-empty p{font-size:14px;font-weight:300}
+
+.check-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);transition:background .2s;gap:12px}
+.check-row:last-of-type{border-bottom:none}
+.check-row:hover{background:rgba(255,255,255,.02)}
+.check-left{display:flex;align-items:center;gap:12px}
+.check-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:all .3s}
+.dot-idle{background:var(--ash);opacity:.3}
+.dot-spin{background:var(--teal);animation:dotpulse 1s ease infinite}
+.dot-ok{background:var(--ok);box-shadow:0 0 8px rgba(29,184,122,.5)}
+.dot-warn{background:var(--warn);box-shadow:0 0 8px rgba(224,138,48,.5)}
+.dot-bad{background:var(--danger);box-shadow:0 0 8px rgba(224,82,82,.5)}
+.check-name{font-size:14px;color:var(--light)}
+.check-detail{font-size:12px;color:var(--ash);margin-top:2px}
+.check-badge{font-size:11px;font-weight:500;padding:4px 12px;border-radius:100px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.b-idle{background:rgba(136,150,170,.08);color:var(--ash);border:1px solid var(--border)}
+.b-ok{background:rgba(29,184,122,.12);color:#35D48A;border:1px solid rgba(29,184,122,.25)}
+.b-warn{background:rgba(224,138,48,.12);color:#F0A050;border:1px solid rgba(224,138,48,.25)}
+.b-bad{background:rgba(224,82,82,.12);color:#F07878;border:1px solid rgba(224,82,82,.25)}
+
+.score-section{padding:20px 24px;border-top:1px solid var(--border);background:rgba(0,0,0,.15)}
+.score-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.score-label{font-size:12px;color:var(--ash);text-transform:uppercase;letter-spacing:.08em}
+.score-num{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:var(--teal);line-height:1}
+.track{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.fill{height:100%;border-radius:3px;width:0%;transition:width 1.4s cubic-bezier(.22,1,.36,1),background .4s}
+
+.verdict{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13.5px;font-weight:500}
+.verdict-pass{background:rgba(29,184,122,.1);border:1px solid rgba(29,184,122,.25);color:#35D48A}
+.verdict-warn{background:rgba(224,138,48,.1);border:1px solid rgba(224,138,48,.25);color:#F0A050}
+.verdict-fail{background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.25);color:#F07878}
+
+.btn-report{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:transparent;border:1px solid var(--border-teal);color:var(--teal);border-radius:10px;padding:12px;font-size:14px;font-weight:500;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .25s;margin-top:14px;text-decoration:none}
+.btn-report:hover{background:var(--teal-dim)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dotpulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes fup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:900px){.main-grid{grid-template-columns:1fr}}
+@media(max-width:600px){nav{padding:0 20px}.page{padding:32px 16px}.form-row-2{grid-template-columns:1fr}.check-options{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="logo-mark">🛡</div>
+    <div class="logo-text">Res<span>Verify</span></div>
+  </a>
+  <div class="nav-right">
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <div class="nav-user">
+      <div class="avatar" id="avatarInitial">U</div>
+      <span id="navUserName">Loading...</span>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div class="eyebrow">Validation Engine</div>
+    <h1>Upload & Validate Resume</h1>
+    <p class="page-desc">Upload a resume and configure which validation checks to run. Results are stored in MongoDB and appear on your dashboard.</p>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- LEFT: Upload Form -->
+    <div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header">
+          <h2>Resume File</h2>
+        </div>
+        <div class="card-body">
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onchange="handleFile(this)">
+            <div class="upload-icon">📂</div>
+            <h3>Drop resume here</h3>
+            <p>or click to browse files</p>
+            <div class="upload-formats">
+              <span class="fmt">PDF</span><span class="fmt">DOCX</span><span class="fmt">PNG</span><span class="fmt">JPG</span>
+            </div>
+          </div>
+          <div class="file-preview" id="filePreview">
+            <div class="file-info">
+              <div class="file-icon" id="fileIconEl">📄</div>
+              <div>
+                <div class="file-name" id="fileName">—</div>
+                <div class="file-size" id="fileSize">—</div>
+              </div>
+            </div>
+            <button class="remove-file" onclick="removeFile()">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><h2>Candidate Details</h2></div>
+        <div class="card-body">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Candidate Name</label>
+              <input type="text" id="candidateName" placeholder="Full name">
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="candidatePhone" placeholder="+91 9XXXXXXXXX">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="candidateEmail" placeholder="candidate@email.com">
+          </div>
+          <div class="form-group">
+            <label>Job Position Applied For</label>
+            <input type="text" id="jobPosition" placeholder="e.g. Software Engineer">
+          </div>
+          <div class="form-group">
+            <label>Additional Notes</label>
+            <textarea id="notes" placeholder="Any specific concerns or context for this validation..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><h2>Validation Checks</h2></div>
+        <div class="card-body">
+          <div class="check-options">
+            <label class="check-option"><input type="checkbox" id="chk_dup" checked><span>🔍 Duplicate Detection</span></label>
+            <label class="check-option"><input type="checkbox" id="chk_phone" checked><span>📱 Phone Validation</span></label>
+            <label class="check-option"><input type="checkbox" id="chk_email" checked><span>📧 Email Validation</span></label>
+            <label class="check-option"><input type="checkbox" id="chk_timeline" checked><span>📅 Timeline Check</span></label>
+            <label class="check-option"><input type="checkbox" id="chk_experience" checked><span>🚩 Experience Fraud</span></label>
+            <label class="check-option"><input type="checkbox" id="chk_skills" checked><span>🎯 Skills Match</span></label>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-validate" id="validateBtn" onclick="submitValidation()">
+        <div class="spinner"></div>
+        <span class="btn-text">⚡ Run Validation</span>
+      </button>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="card" id="resultsCard">
+      <div class="card-header">
+        <h2>Validation Results</h2>
+        <span style="font-size:12px;color:var(--ash)" id="resultTimestamp">—</span>
+      </div>
+
+      <div id="resultsEmpty" class="results-empty">
+        <div class="empty-icon">🔍</div>
+        <p>Upload a resume and click<br><strong style="color:var(--light)">Run Validation</strong> to see results here.</p>
+      </div>
+
+      <div id="resultsBody" style="display:none">
+        <div class="check-row" id="row_dup">
+          <div class="check-left"><div class="check-dot dot-idle" id="dot_dup"></div><div><div class="check-name">Duplicate Profile Scan</div><div class="check-detail" id="det_dup">Awaiting scan</div></div></div>
+          <div class="check-badge b-idle" id="badge_dup">Pending</div>
+        </div>
+        <div class="check-row" id="row_phone">
+          <div class="check-left"><div class="check-dot dot-idle" id="dot_phone"></div><div><div class="check-name">Phone Validation</div><div class="check-detail" id="det_phone">Awaiting scan</div></div></div>
+          <div class="check-badge b-idle" id="badge_phone">Pending</div>
+        </div>
+        <div class="check-row" id="row_email">
+          <div class="check-left"><div class="check-dot dot-idle" id="dot_email"></div><div><div class="check-name">Email Authenticity</div><div class="check-detail" id="det_email">Awaiting scan</div></div></div>
+          <div class="check-badge b-idle" id="badge_email">Pending</div>
+        </div>
+        <div class="check-row" id="row_timeline">
+          <div class="check-left"><div class="check-dot dot-idle" id="dot_timeline"></div><div><div class="check-name">Employment Timeline</div><div class="check-detail" id="det_timeline">Awaiting scan</div></div></div>
+          <div class="check-badge b-idle" id="badge_timeline">Pending</div>
+        </div>
+        <div class="check-row" id="row_experience">
+          <div class="check-left"><div class="check-dot dot-idle" id="dot_experience"></div><div><div class="check-name">Experience Authenticity</div><div class="check-detail" id="det_experience">Awaiting scan</div></div></div>
+          <div class="check-badge b-idle" id="badge_experience">Pending</div>
+        </div>
+        <div class="check-row" id="row_skills">
+          <div class="check-left"><div class="check-dot dot-idle" id="dot_skills"></div><div><div class="check-name">Skills–Role Match</div><div class="check-detail" id="det_skills">Awaiting scan</div></div></div>
+          <div class="check-badge b-idle" id="badge_skills">Pending</div>
+        </div>
+
+        <div class="score-section">
+          <div class="score-top">
+            <div class="score-label">Integrity Score</div>
+            <div class="score-num" id="scoreNum">—</div>
+          </div>
+          <div class="track"><div class="fill" id="scoreFill"></div></div>
+          <div class="verdict" id="verdictBox" style="display:none"></div>
+          <a href="dashboard.html" class="btn-report" id="viewReportBtn" style="display:none">📊 View Full Report on Dashboard</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──
+const BASE_URL = 'http://localhost:8000';
+let selectedFile = null;
+let currentReportId = null;
+
+// ── Auth Check ──
+const user = JSON.parse(sessionStorage.getItem('rv_user') || localStorage.getItem('rv_user') || 'null');
+if (!user) window.location.href = 'login.html';
+else {
+  document.getElementById('navUserName').textContent = user.first_name || user.email;
+  document.getElementById('avatarInitial').textContent = (user.first_name || user.email)[0].toUpperCase();
+}
+
+function getToken() {
+  return sessionStorage.getItem('rv_token') || localStorage.getItem('rv_token');
+}
+
+// ── File Handling ──
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+});
+
+function handleFile(input) { if (input.files[0]) setFile(input.files[0]); }
+
+function setFile(file) {
+  selectedFile = file;
+  const icons = { pdf:'📕', doc:'📘', docx:'📘', png:'🖼', jpg:'🖼', jpeg:'🖼' };
+  const ext = file.name.split('.').pop().toLowerCase();
+  document.getElementById('fileIconEl').textContent = icons[ext] || '📄';
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+  document.getElementById('filePreview').classList.add('show');
+}
+
+function removeFile() {
+  selectedFile = null;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('filePreview').classList.remove('show');
+}
+
+// ── Check Helpers ──
+function setCheck(key, status, label, detail) {
+  const states = {
+    scanning: { dot:'dot-spin', badge:'b-idle', text:'Scanning...' },
+    ok:       { dot:'dot-ok',   badge:'b-ok',   text:label },
+    warn:     { dot:'dot-warn', badge:'b-warn',  text:label },
+    bad:      { dot:'dot-bad',  badge:'b-bad',   text:label },
+  };
+  const s = states[status];
+  document.getElementById(`dot_${key}`).className = `check-dot ${s.dot}`;
+  document.getElementById(`badge_${key}`).className = `check-badge ${s.badge}`;
+  document.getElementById(`badge_${key}`).textContent = s.text;
+  if (detail) document.getElementById(`det_${key}`).textContent = detail;
+}
+
+function setScore(score) {
+  document.getElementById('scoreNum').textContent = `${score} / 100`;
+  const fill = document.getElementById('scoreFill');
+  const color = score >= 70 ? '#1DB87A' : score >= 45 ? '#E08A30' : '#E05252';
+  setTimeout(() => { fill.style.width = score + '%'; fill.style.background = color; }, 100);
+
+  const vb = document.getElementById('verdictBox');
+  vb.style.display = 'flex';
+  if (score >= 70) {
+    vb.className = 'verdict verdict-pass';
+    vb.textContent = '✓ Resume passed integrity checks — Low fraud risk.';
+  } else if (score >= 45) {
+    vb.className = 'verdict verdict-warn';
+    vb.textContent = '⚠ Moderate risk detected — manual review recommended.';
+  } else {
+    vb.className = 'verdict verdict-fail';
+    vb.textContent = '✗ High fraud risk — Multiple inconsistencies flagged.';
+  }
+}
+
+// ── Main Submission ──
+async function submitValidation() {
+  if (!selectedFile) { alert('Please upload a resume file first.'); return; }
+
+  const btn = document.getElementById('validateBtn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+
+  // Show results panel
+  document.getElementById('resultsEmpty').style.display = 'none';
+  document.getElementById('resultsBody').style.display = 'block';
+  document.getElementById('resultTimestamp').textContent = new Date().toLocaleTimeString();
+  document.getElementById('verdictBox').style.display = 'none';
+  document.getElementById('viewReportBtn').style.display = 'none';
+  document.getElementById('scoreFill').style.width = '0%';
+  document.getElementById('scoreNum').textContent = '—';
+
+  // Reset all checks
+  ['dup','phone','email','timeline','experience','skills'].forEach(k => {
+    setCheck(k, 'scanning', '', 'Scanning...');
+  });
+
+  try {
+    /**
+     * ── DJANGO ENDPOINT ──
+     * POST /api/validate/
+     * Headers: Authorization: Token <token>
+     * Body: FormData {
+     *   file: File,
+     *   candidate_name, candidate_email, candidate_phone,
+     *   job_position, notes,
+     *   checks: JSON.stringify({ dup, phone, email, timeline, experience, skills })
+     * }
+     *
+     * Django view (views.py):
+     *   @api_view(['POST'])
+     *   @permission_classes([IsAuthenticated])
+     *   def validate_resume(request):
+     *     file = request.FILES['file']
+     *     # 1. Parse resume with spaCy/OCR
+     *     # 2. Run checks in parallel (threading or celery)
+     *     # 3. Save to MongoDB 'validations' collection
+     *     # 4. Return results JSON
+     *
+     * MongoDB — validations collection:
+     * {
+     *   _id: ObjectId,
+     *   user_id: ObjectId (ref users),
+     *   candidate: { name, email, phone, job_position },
+     *   file_name: String,
+     *   checks: {
+     *     duplicate: { status, confidence, detail },
+     *     phone:     { status, carrier, valid },
+     *     email:     { status, disposable, mx_valid },
+     *     timeline:  { status, overlaps: [] },
+     *     experience:{ status, fraud_score, flags: [] },
+     *     skills:    { status, match_score }
+     *   },
+     *   integrity_score: Number,
+     *   verdict: String ('pass'|'warn'|'fail'),
+     *   created_at: ISODate
+     * }
+     */
+
+    const formData = new FormData();
+    formData.append('file',            selectedFile);
+    formData.append('candidate_name',  document.getElementById('candidateName').value);
+    formData.append('candidate_email', document.getElementById('candidateEmail').value);
+    formData.append('candidate_phone', document.getElementById('candidatePhone').value);
+    formData.append('job_position',    document.getElementById('jobPosition').value);
+    formData.append('notes',           document.getElementById('notes').value);
+    formData.append('checks', JSON.stringify({
+      dup:        document.getElementById('chk_dup').checked,
+      phone:      document.getElementById('chk_phone').checked,
+      email:      document.getElementById('chk_email').checked,
+      timeline:   document.getElementById('chk_timeline').checked,
+      experience: document.getElementById('chk_experience').checked,
+      skills:     document.getElementById('chk_skills').checked,
+    }));
+
+    const res = await fetch(`${BASE_URL}/api/validate/`, {
+      method: 'POST',
+      headers: { 'Authorization': `Token ${getToken()}` },
+      body: formData,
+    });
+
+    if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'Validation failed'); }
+
+    const data = await res.json();
+    currentReportId = data.report_id;
+
+    /**
+     * Expected response shape:
+     * {
+     *   report_id: "mongo_objectid_string",
+     *   integrity_score: 72,
+     *   checks: {
+     *     duplicate:  { status: "ok"|"warn"|"bad", detail: "No duplicate found" },
+     *     phone:      { status: "ok", detail: "Verified mobile carrier" },
+     *     email:      { status: "bad", detail: "Disposable domain detected" },
+     *     timeline:   { status: "warn", detail: "14-month overlap (2019–2021)" },
+     *     experience: { status: "bad", detail: "Ghost company detected" },
+     *     skills:     { status: "ok", detail: "Skills match role profile" }
+     *   }
+     * }
+     */
+
+    const labelMap = { ok:'Verified', warn:'Review', bad:'Flagged' };
+    const checkMap = {
+      dup:'duplicate', phone:'phone', email:'email',
+      timeline:'timeline', experience:'experience', skills:'skills'
+    };
+
+    Object.entries(checkMap).forEach(([key, apiKey]) => {
+      const c = data.checks[apiKey];
+      if (c) setCheck(key, c.status, labelMap[c.status] || c.status, c.detail);
+    });
+
+    setScore(data.integrity_score);
+    document.getElementById('viewReportBtn').style.display = 'flex';
+
+  } catch (err) {
+    // ── Fallback: demo mode when no backend ──
+    console.warn('[Validation] Backend unavailable, running demo:', err.message);
+    const demo = [
+      {key:'dup',        status:'warn', label:'Review',   detail:'82% match with Profile #B-1049'},
+      {key:'phone',      status:'ok',   label:'Verified', detail:'Valid mobile, Airtel India'},
+      {key:'email',      status:'bad',  label:'Flagged',  detail:'Disposable domain — guerrillamail.com'},
+      {key:'timeline',   status:'warn', label:'Review',   detail:'14-month date overlap (2019–2021)'},
+      {key:'experience', status:'bad',  label:'Flagged',  detail:'Ghost company: "TechNova Solutions"'},
+      {key:'skills',     status:'ok',   label:'Verified', detail:'Skills consistent with role profile'},
+    ];
+    demo.forEach((d,i) => setTimeout(() => setCheck(d.key, d.status, d.label, d.detail), i * 600));
+    setTimeout(() => {
+      setScore(38);
+      document.getElementById('viewReportBtn').style.display = 'flex';
+    }, demo.length * 600 + 300);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+  }
+}
+</script>
+</body>
+</html>

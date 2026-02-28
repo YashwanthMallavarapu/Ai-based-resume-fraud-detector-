@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — ResVerify AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #0D1117; --ink-mid: #161C26; --ink-soft: #1E2736;
+  --teal: #1DB8A0; --teal-dim: rgba(29,184,160,0.10); --teal-glow: rgba(29,184,160,0.25);
+  --ash: #8896AA; --light: #E8EDF3; --white: #FFFFFF;
+  --danger: #E05252; --ok: #1DB87A;
+  --border: rgba(255,255,255,0.07); --border-teal: rgba(29,184,160,0.28);
+  --radius: 12px;
+}
+html, body { height: 100%; }
+body { font-family: 'Outfit', sans-serif; background: var(--ink); color: var(--light); min-height: 100vh; display: flex; }
+
+/* LEFT */
+.left {
+  flex: 1; position: relative;
+  background: linear-gradient(155deg, #1a2640, #0f1824);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 48px; overflow: hidden;
+}
+.left-glow {
+  position: absolute; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(29,184,160,0.12) 0%, transparent 70%);
+  top: 10%; left: -10%; pointer-events: none;
+}
+.left-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(29,184,160,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29,184,160,0.04) 1px, transparent 1px);
+  background-size: 52px 52px; pointer-events: none;
+}
+.left-inner { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-bottom: 64px; }
+.logo-box {
+  width: 38px; height: 38px; background: linear-gradient(135deg, var(--teal), #0fa88c);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; box-shadow: 0 4px 16px rgba(29,184,160,0.3);
+}
+.brand-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--white); }
+.brand-name span { color: var(--teal); }
+.left-copy { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.left-copy h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 3.5vw, 48px); font-weight: 700; color: var(--white);
+  line-height: 1.1; margin-bottom: 20px;
+}
+.left-copy h2 em { font-style: italic; color: var(--teal); }
+.left-copy p { font-size: 15px; color: var(--ash); line-height: 1.8; font-weight: 300; max-width: 380px; margin-bottom: 36px; }
+.feat-list { display: flex; flex-direction: column; gap: 14px; }
+.feat-item { display: flex; align-items: center; gap: 12px; }
+.feat-check {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(29,184,160,0.15); border: 1px solid rgba(29,184,160,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--teal); flex-shrink: 0;
+}
+.feat-item span { font-size: 14px; color: var(--ash); }
+.left-foot { font-size: 12px; color: rgba(136,150,170,0.5); margin-top: 48px; }
+
+/* RIGHT */
+.right {
+  width: 500px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 48px 40px; background: var(--ink);
+}
+.form-card { width: 100%; max-width: 400px; animation: fadeUp 0.5s ease both; }
+.form-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.form-sub { font-size: 14px; color: var(--ash); margin-bottom: 28px; }
+.form-sub a { color: var(--teal); text-decoration: none; }
+.form-sub a:hover { text-decoration: underline; }
+
+.demo-hint {
+  background: rgba(29,184,160,0.07); border: 1px solid rgba(29,184,160,0.2);
+  border-radius: 10px; padding: 13px 16px; margin-bottom: 24px;
+  font-size: 13px; color: #7dd8cc; line-height: 1.6;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.demo-hint strong { color: var(--teal); display: block; margin-bottom: 3px; font-size: 13.5px; }
+
+.alert {
+  border-radius: 10px; padding: 12px 16px; font-size: 13.5px;
+  margin-bottom: 20px; align-items: center; gap: 10px;
+  display: none;
+}
+.alert.show-err { background: rgba(224,82,82,0.1); border: 1px solid rgba(224,82,82,0.3); color: #f08080; display: flex; }
+.alert.show-ok  { background: rgba(29,184,122,0.1); border: 1px solid rgba(29,184,122,0.3); color: #3dd490; display: flex; }
+
+.form-group { margin-bottom: 20px; }
+label { display: block; font-size: 11.5px; font-weight: 500; color: var(--ash); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 8px; }
+.input-field {
+  width: 100%; background: var(--ink-mid); border: 1px solid rgba(255,255,255,0.09);
+  border-radius: var(--radius); padding: 13px 16px; font-size: 14.5px;
+  font-family: 'Outfit', sans-serif; color: var(--light); outline: none; transition: all 0.2s;
+}
+.input-field:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,184,160,0.12); }
+.input-field::placeholder { color: var(--ash); opacity: 0.4; }
+.input-field.err { border-color: var(--danger) !important; box-shadow: none !important; }
+
+.pw-wrap { position: relative; }
+.pw-wrap .input-field { padding-right: 46px; }
+.pw-eye {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--ash); cursor: pointer; font-size: 16px; padding: 0;
+  transition: color 0.2s; line-height: 1;
+}
+.pw-eye:hover { color: var(--teal); }
+
+.row-between { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.chk-row { display: flex; align-items: center; gap: 8px; }
+.chk-row input[type="checkbox"] { accent-color: var(--teal); cursor: pointer; width: auto; }
+.chk-row label { font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--ash); cursor: pointer; margin: 0; }
+.forgot-link { font-size: 13px; color: var(--teal); text-decoration: none; }
+.forgot-link:hover { text-decoration: underline; }
+
+.btn-primary {
+  width: 100%; background: var(--teal); color: var(--ink);
+  border: none; border-radius: var(--radius); padding: 14px;
+  font-size: 15px; font-weight: 600; font-family: 'Outfit', sans-serif;
+  cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn-primary:hover:not(:disabled) { background: #25d4ba; box-shadow: 0 8px 28px var(--teal-glow); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-primary .spin {
+  display: none; width: 18px; height: 18px;
+  border: 2px solid rgba(13,17,23,0.3); border-top-color: var(--ink);
+  border-radius: 50%; animation: doSpin 0.7s linear infinite;
+}
+.btn-primary.loading .spin { display: block; }
+.btn-primary.loading .lbl { display: none; }
+
+.divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; font-size: 12px; color: var(--ash); }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.btn-sso {
+  width: 100%; background: var(--ink-mid); color: var(--ash);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 13px; font-size: 14px; font-family: 'Outfit', sans-serif;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-sso:hover { border-color: var(--border-teal); color: var(--light); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes doSpin { to { transform: rotate(360deg); } }
+
+@media (max-width: 900px) { .left { display: none; } .right { width: 100%; } }
+@media (max-width: 480px) { .right { padding: 32px 20px; } }
+</style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left">
+  <div class="left-glow"></div>
+  <div class="left-grid"></div>
+  <div class="left-inner">
+    <a href="index.html" class="brand">
+      <div class="logo-box">🛡</div>
+      <div class="brand-name">Res<span>Verify</span> AI</div>
+    </a>
+    <div class="left-copy">
+      <h2>Detect Resume Fraud<br>with <em>Confidence</em></h2>
+      <p>Your secure portal to AI-driven resume validation, duplicate detection, and fraud pattern recognition — powered by Django & MongoDB.</p>
+      <div class="feat-list">
+        <div class="feat-item"><div class="feat-check">✓</div><span>Duplicate profile detection across MongoDB</span></div>
+        <div class="feat-item"><div class="feat-check">✓</div><span>Real-time contact verification APIs</span></div>
+        <div class="feat-item"><div class="feat-check">✓</div><span>ML-powered fake experience recognition</span></div>
+        <div class="feat-item"><div class="feat-check">✓</div><span>DEET-compliant audit trail &amp; reports</span></div>
+      </div>
+    </div>
+    <div class="left-foot">© 2025 ResVerify AI · DEET Data Integrity Compliant</div>
+  </div>
+</div>
+
+<!-- RIGHT FORM -->
+<div class="right">
+  <div class="form-card">
+    <div class="form-title">Welcome back</div>
+    <div class="form-sub">No account? <a href="register.html">Create one →</a></div>
+
+    <div class="demo-hint">
+      <span>💡</span>
+      <div><strong>Demo Mode Active</strong>Enter any valid email + any password (min 6 chars) to access the dashboard. Connect your Django backend by setting <code style="background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:4px">DEMO_MODE = false</code> in the script below.</div>
+    </div>
+
+    <div class="alert" id="alertBox">
+      <span id="alertIcon"></span>
+      <span id="alertMsg"></span>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="emailInput">Email Address</label>
+        <input class="input-field" type="email" id="emailInput" placeholder="you@organisation.com" autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label for="pwInput">Password</label>
+        <div class="pw-wrap">
+          <input class="input-field" type="password" id="pwInput" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="pw-eye" id="pwEye">👁</button>
+        </div>
+      </div>
+
+      <div class="row-between">
+        <div class="chk-row">
+          <input type="checkbox" id="rememberMe">
+          <label for="rememberMe">Remember me</label>
+        </div>
+        <a href="#" class="forgot-link">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-primary" id="loginBtn">
+        <div class="spin"></div>
+        <span class="lbl">Sign In →</span>
+      </button>
+    </form>
+
+    <div class="divider">or continue with</div>
+    <button class="btn-sso" type="button" onclick="alert('SSO integration coming soon.')">🏢 &nbsp;Organisation SSO</button>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     CONFIG
+     Set DEMO_MODE = false and update BASE_URL when your
+     Django server is running.
+  ========================================================= */
+  const DEMO_MODE = true;
+  const BASE_URL  = 'http://localhost:8000';
+
+  /* ── Elements ── */
+  const form    = document.getElementById('loginForm');
+  const btn     = document.getElementById('loginBtn');
+  const alertEl = document.getElementById('alertBox');
+  const alertMsg= document.getElementById('alertMsg');
+  const alertIc = document.getElementById('alertIcon');
+  const pwInput = document.getElementById('pwInput');
+  const pwEye   = document.getElementById('pwEye');
+
+  /* ── Password visibility toggle ── */
+  pwEye.addEventListener('click', () => {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    pwEye.textContent = show ? '🙈' : '👁';
+  });
+
+  /* ── Alert helpers ── */
+  function showAlert(msg, type) {
+    alertEl.className = 'alert ' + (type === 'ok' ? 'show-ok' : 'show-err');
+    alertIc.textContent = type === 'ok' ? '✓' : '⚠';
+    alertMsg.textContent = msg;
+  }
+  function clearAlert() { alertEl.className = 'alert'; }
+
+  /* ── Loading state ── */
+  function setLoading(on) {
+    btn.disabled = on;
+    btn.classList.toggle('loading', on);
+  }
+
+  /* ── Form submit ── */
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearAlert();
+
+    const email    = document.getElementById('emailInput').value.trim();
+    const password = pwInput.value;
+    const remember = document.getElementById('rememberMe').checked;
+
+    /* Client validation */
+    const emailEl = document.getElementById('emailInput');
+    emailEl.classList.remove('err'); pwInput.classList.remove('err');
+
+    let ok = true;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailEl.classList.add('err');
+      showAlert('Please enter a valid email address.'); ok = false;
+    }
+    if (!password || password.length < 6) {
+      pwInput.classList.add('err');
+      if (ok) showAlert('Password must be at least 6 characters.'); ok = false;
+    }
+    if (!ok) return;
+
+    setLoading(true);
+
+    /* ── DEMO MODE ────────────────────────────────── */
+    if (DEMO_MODE) {
+      await delay(900);
+      const name = email.split('@')[0];
+      const user = {
+        id: 'demo-001',
+        first_name: capitalise(name),
+        last_name:  'User',
+        email:      email,
+        role:       'HR Manager',
+        organisation: 'Demo Organisation'
+      };
+      const store = remember ? localStorage : sessionStorage;
+      store.setItem('rv_token', 'demo-token-abc123');
+      store.setItem('rv_user',  JSON.stringify(user));
+      showAlert('Login successful! Redirecting to dashboard…', 'ok');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+      setLoading(false);
+      return;
+    }
+
+    /* ── DJANGO BACKEND ───────────────────────────────────────
+       POST /api/auth/login/
+       Body:    { email, password }
+       Returns: { token: "...", user: { id, first_name, last_name, email, role, organisation } }
+
+       Django view (api/views.py):
+         @api_view(['POST'])
+         def login_view(request):
+             user = authenticate(username=data['email'], password=data['password'])
+             if not user: return Response({'detail': 'Invalid credentials'}, 400)
+             token, _ = Token.objects.get_or_create(user=user)
+             return Response({'token': token.key, 'user': serialize_user(user)})
+
+       MongoDB 'users' collection:
+         { _id, email(unique), first_name, last_name,
+           password_hash, role, organisation, created_at, is_active }
+    ── */
+    try {
+      const res  = await fetch(`${BASE_URL}/api/auth/login/`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showAlert(data.detail || data.message || 'Invalid email or password.');
+        return;
+      }
+
+      const store = remember ? localStorage : sessionStorage;
+      store.setItem('rv_token', data.token);
+      store.setItem('rv_user',  JSON.stringify(data.user));
+      window.location.href = 'dashboard.html';
+
+    } catch (err) {
+      showAlert(`Cannot reach server at ${BASE_URL}. Is Django running?`);
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  const delay     = ms => new Promise(r => setTimeout(r, ms));
+  const capitalise = s => s.charAt(0).toUpperCase() + s.slice(1);
+</script>
+</body>
+</html>

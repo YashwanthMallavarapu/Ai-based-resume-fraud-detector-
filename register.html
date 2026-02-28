@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — ResVerify AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0D1117;--ink-mid:#161C26;--ink-soft:#1E2736;
+  --teal:#1DB8A0;--teal-dim:rgba(29,184,160,0.10);--teal-glow:rgba(29,184,160,0.22);
+  --ash:#8896AA;--light:#E8EDF3;--white:#FFFFFF;
+  --danger:#E05252;--ok:#1DB87A;
+  --border:rgba(255,255,255,0.07);--border-teal:rgba(29,184,160,0.28);
+  --radius:12px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--ink);color:var(--light);min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+
+.left{position:relative;background:linear-gradient(160deg,var(--ink-soft),var(--ink-mid));border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:48px;overflow:hidden}
+.left-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 70% 50%,rgba(29,184,160,0.09) 0%,transparent 70%)}
+.left-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(29,184,160,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(29,184,160,0.04) 1px,transparent 1px);background-size:48px 48px}
+.left-content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:48px;text-decoration:none}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--teal),#0D9980);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--white)}
+.logo-text span{color:var(--teal)}
+.left h2{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.5vw,44px);font-weight:700;color:var(--white);line-height:1.15;margin-bottom:16px}
+.left h2 em{font-style:italic;color:var(--teal)}
+.left p{font-size:15px;color:var(--ash);line-height:1.75;font-weight:300;max-width:360px}
+.trust-badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
+.badge{background:var(--ink);border:1px solid var(--border-teal);border-radius:8px;padding:8px 14px;font-size:12px;color:var(--teal);display:flex;align-items:center;gap:6px}
+.left-footer{position:relative;z-index:1;font-size:12px;color:var(--ash)}
+
+.right{display:flex;align-items:center;justify-content:center;padding:40px;background:var(--ink);overflow-y:auto}
+.form-box{width:100%;max-width:460px;animation:fup .6s ease both}
+.form-box h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--white);margin-bottom:6px}
+.form-box .sub{font-size:14px;color:var(--ash);margin-bottom:32px}
+.form-box .sub a{color:var(--teal);text-decoration:none}
+
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:500;color:var(--ash);letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px}
+input,select{width:100%;background:var(--ink-mid);border:1px solid var(--border);border-radius:var(--radius);padding:12px 15px;font-size:14px;font-family:'Outfit',sans-serif;color:var(--light);outline:none;transition:all .2s;appearance:none}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-dim)}
+input::placeholder{color:var(--ash);opacity:.45}
+select option{background:var(--ink-mid)}
+input.err{border-color:var(--danger)}
+
+.field-hint{font-size:11.5px;color:var(--ash);margin-top:5px}
+.field-hint.ok{color:var(--ok)}
+.field-hint.bad{color:var(--danger)}
+
+.password-wrap{position:relative}
+.password-wrap input{padding-right:44px}
+.toggle-pw{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--ash);cursor:pointer;font-size:16px;padding:0;line-height:1}
+
+.strength-bar{height:3px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.strength-fill{height:100%;border-radius:2px;transition:width .4s,background .4s;width:0%}
+
+.terms{display:flex;align-items:flex-start;gap:10px;margin:4px 0 20px}
+.terms input[type=checkbox]{width:auto;margin-top:2px;accent-color:var(--teal)}
+.terms label{margin-bottom:0;font-size:13px;text-transform:none;letter-spacing:0;color:var(--ash);line-height:1.5;cursor:pointer}
+.terms a{color:var(--teal);text-decoration:none}
+
+.btn-submit{width:100%;background:var(--teal);color:var(--ink);border:none;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-submit:hover{background:#25D4BA;box-shadow:0 8px 28px var(--teal-glow)}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed}
+.btn-submit .spinner{display:none;width:18px;height:18px;border:2px solid rgba(13,17,23,.3);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+.btn-submit.loading .spinner{display:block}
+.btn-submit.loading .btn-text{display:none}
+
+.alert{padding:12px 16px;border-radius:var(--radius);font-size:13px;margin-bottom:18px;display:none;align-items:center;gap:10px}
+.alert.error{background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.3);color:#F07878;display:flex}
+.alert.success{background:rgba(29,184,122,.1);border:1px solid rgba(29,184,122,.3);color:#35D48A;display:flex}
+
+@keyframes fup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){body{grid-template-columns:1fr}.left{display:none}}
+@media(max-width:500px){.form-row-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="left">
+  <div class="left-bg"></div><div class="left-grid"></div>
+  <div class="left-content">
+    <a href="index.html" class="brand">
+      <div class="logo-mark">🛡</div>
+      <div class="logo-text">Res<span>Verify</span></div>
+    </a>
+    <h2>Start Detecting<br>Resume Fraud <em>Today</em></h2>
+    <p>Join organisations using ResVerify to protect their hiring process with AI-driven resume validation and fraud detection.</p>
+    <div class="trust-badges">
+      <div class="badge">🔒 Secure</div>
+      <div class="badge">📊 DEET Compliant</div>
+      <div class="badge">🤖 ML-Powered</div>
+      <div class="badge">⚡ Real-Time</div>
+    </div>
+  </div>
+  <div class="left-footer">© 2025 ResVerify AI · All rights reserved</div>
+</div>
+
+<div class="right">
+  <div class="form-box">
+    <h1>Create Account</h1>
+    <p class="sub">Already have an account? <a href="login.html">Sign in →</a></p>
+
+    <div class="alert error" id="alertBox"><span>⚠</span><span id="alertMsg"></span></div>
+
+    <form id="registerForm" novalidate>
+      <!-- {% csrf_token %} -->
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="first_name">First Name</label>
+          <input type="text" id="first_name" name="first_name" placeholder="Arjun" required>
+        </div>
+        <div class="form-group">
+          <label for="last_name">Last Name</label>
+          <input type="text" id="last_name" name="last_name" placeholder="Sharma" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Work Email</label>
+        <input type="email" id="email" name="email" placeholder="you@organisation.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="organisation">Organisation / Company</label>
+        <input type="text" id="organisation" name="organisation" placeholder="Dept. of Employment">
+      </div>
+
+      <div class="form-group">
+        <label for="role">Your Role</label>
+        <select id="role" name="role">
+          <option value="">Select your role</option>
+          <option value="hr_manager">HR Manager</option>
+          <option value="recruiter">Recruiter</option>
+          <option value="analyst">Data Analyst</option>
+          <option value="admin">System Administrator</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password" placeholder="Min. 8 characters" required>
+          <button type="button" class="toggle-pw" onclick="togglePw('password', this)">👁</button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="field-hint" id="strengthLabel">Enter a password</div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <div class="password-wrap">
+          <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password" required>
+          <button type="button" class="toggle-pw" onclick="togglePw('confirm_password', this)">👁</button>
+        </div>
+        <div class="field-hint" id="matchHint"></div>
+      </div>
+
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">Create Account</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──
+const BASE_URL = 'http://127.0.0.1:8000';
+
+const form      = document.getElementById('registerForm');
+const btn       = document.getElementById('submitBtn');
+const alertBox  = document.getElementById('alertBox');
+const alertMsg  = document.getElementById('alertMsg');
+
+function showAlert(msg, type='error') {
+  alertBox.className = `alert ${type}`;
+  alertMsg.textContent = msg;
+  alertBox.style.display = 'flex';
+}
+
+function setLoading(on) {
+  btn.disabled = on;
+  btn.classList.toggle('loading', on);
+}
+
+// ── Form Submit ──
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  alertBox.style.display = 'none';
+
+  const first_name       = document.getElementById('first_name').value.trim();
+  const last_name        = document.getElementById('last_name').value.trim();
+  const email            = document.getElementById('email').value.trim();
+  const organisation     = document.getElementById('organisation').value.trim();
+  const role             = document.getElementById('role').value;
+  const password         = document.getElementById('password').value;
+  const confirm_password = document.getElementById('confirm_password').value;
+
+  if (!first_name || !last_name || !email || !password) {
+    showAlert('Please fill in all required fields.');
+    return;
+  }
+
+  if (password !== confirm_password) {
+    showAlert('Passwords do not match.');
+    return;
+  }
+
+  if (password.length < 8) {
+    showAlert('Password must be at least 8 characters.');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const res = await fetch(`${BASE_URL}/api/auth/register/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        first_name,
+        last_name,
+        email,
+        password,
+        organisation,
+        role
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showAlert(data.detail || data.email?.[0] || 'Registration failed.');
+      return;
+    }
+
+    // Save token
+    sessionStorage.setItem('rv_token', data.token);
+    sessionStorage.setItem('rv_user', JSON.stringify(data.user));
+
+    showAlert('Registration successful!', 'success');
+
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 1000);
+
+  } catch (err) {
+    console.error(err);
+    showAlert('Server connection failed.');
+  } finally {
+    setLoading(false);
+  }
+});
+</script>
+</body>
+</html>

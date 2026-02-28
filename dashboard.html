@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — ResVerify AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #0D1117; --ink-mid: #161C26; --ink-soft: #1E2736;
+  --teal: #1DB8A0; --teal-dim: rgba(29,184,160,0.10); --teal-glow: rgba(29,184,160,0.22);
+  --ash: #8896AA; --light: #E8EDF3; --white: #FFFFFF;
+  --danger: #E05252; --warn: #E08A30; --ok: #1DB87A;
+  --border: rgba(255,255,255,0.07); --border-teal: rgba(29,184,160,0.28);
+  --radius: 12px; --sidebar: 240px;
+}
+html, body { height: 100%; }
+body { font-family: 'Outfit', sans-serif; background: var(--ink); color: var(--light); display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar); flex-shrink: 0;
+  background: var(--ink-mid); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; height: 100vh;
+  position: sticky; top: 0; overflow-y: auto;
+}
+.sb-top { padding: 22px 18px; border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-box {
+  width: 32px; height: 32px; background: linear-gradient(135deg, var(--teal), #0fa88c);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px;
+  box-shadow: 0 3px 10px rgba(29,184,160,0.25); flex-shrink: 0;
+}
+.brand-name { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--white); }
+.brand-name span { color: var(--teal); }
+.sb-nav { flex: 1; padding: 14px 10px; }
+.nav-section { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ash); padding: 8px 10px 4px; opacity: 0.6; margin-top: 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px;
+  font-size: 13.5px; color: var(--ash); cursor: pointer; transition: all 0.2s;
+  text-decoration: none; border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,0.05); color: var(--light); }
+.nav-item.active { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(29,184,160,0.15); }
+.nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+.sb-bottom { padding: 14px 10px; border-top: 1px solid var(--border); }
+.user-chip { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--teal-dim); border: 1px solid var(--border-teal);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: var(--teal); flex-shrink: 0;
+}
+.user-name { font-size: 13.5px; color: var(--white); font-weight: 500; }
+.user-role { font-size: 11.5px; color: var(--ash); }
+.logout-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px;
+  border-radius: 9px; background: none; border: none; color: var(--ash);
+  font-size: 13.5px; font-family: 'Outfit', sans-serif; cursor: pointer; transition: all 0.2s;
+}
+.logout-btn:hover { background: rgba(224,82,82,0.08); color: var(--danger); }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; height: 60px; flex-shrink: 0;
+  background: rgba(13,17,23,0.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+}
+.topbar-title { font-family: 'Cormorant Garamond', serif; font-size: 21px; font-weight: 700; color: var(--white); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.search-wrap { position: relative; }
+.search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--ash); pointer-events: none; }
+.search-input {
+  background: var(--ink-mid); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 14px 8px 34px; font-size: 13.5px; font-family: 'Outfit', sans-serif;
+  color: var(--light); outline: none; width: 220px; transition: all 0.2s;
+}
+.search-input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-dim); }
+.search-input::placeholder { color: var(--ash); opacity: 0.45; }
+.btn-new {
+  background: var(--teal); color: var(--ink); border: none; border-radius: 8px;
+  padding: 9px 18px; font-size: 13.5px; font-weight: 600; font-family: 'Outfit', sans-serif;
+  cursor: pointer; transition: all 0.22s; text-decoration: none;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-new:hover { background: #25d4ba; box-shadow: 0 4px 16px var(--teal-glow); }
+
+/* ── CONTENT ── */
+.content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+/* KPIs */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.kpi {
+  background: var(--ink-mid); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; transition: border-color 0.2s; cursor: default;
+}
+.kpi:hover { border-color: var(--border-teal); }
+.kpi-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ash); }
+.kpi-icon { font-size: 18px; }
+.kpi-num { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 700; color: var(--white); line-height: 1; margin-bottom: 4px; }
+.kpi-sub { font-size: 12px; color: var(--ash); }
+.kpi-sub b { color: var(--ok); font-weight: 500; }
+.kpi-sub b.d { color: var(--danger); }
+
+/* GRID */
+.dash-grid { display: grid; grid-template-columns: 1fr 340px; gap: 18px; }
+
+/* CARDS */
+.card { background: var(--ink-mid); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.card-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.card-head h2 { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; color: var(--white); }
+.card-act { background: none; border: 1px solid var(--border); border-radius: 7px; padding: 5px 12px; font-size: 12px; font-family: 'Outfit', sans-serif; color: var(--ash); cursor: pointer; transition: all 0.2s; }
+.card-act:hover { border-color: var(--teal); color: var(--teal); }
+
+/* FILTERS */
+.filter-bar { display: flex; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.filter-btn { background: none; border: 1px solid var(--border); border-radius: 7px; padding: 5px 14px; font-size: 12.5px; font-family: 'Outfit', sans-serif; color: var(--ash); cursor: pointer; transition: all 0.2s; }
+.filter-btn:hover { border-color: var(--border-teal); color: var(--teal); }
+.filter-btn.active { background: var(--teal-dim); border-color: var(--border-teal); color: var(--teal); }
+
+/* TABLE */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 580px; }
+thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ash); font-weight: 400; padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+tbody tr { transition: background 0.15s; cursor: pointer; }
+tbody tr:hover td { background: rgba(255,255,255,0.025); }
+tbody td { padding: 13px 16px; font-size: 13.5px; color: var(--light); border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+.td-name { font-weight: 500; color: var(--white); margin-bottom: 2px; }
+.td-pos  { font-size: 12px; color: var(--ash); }
+
+.risk-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 100px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.r-high { background: rgba(224,82,82,0.12); color: #f08080; border: 1px solid rgba(224,82,82,0.25); }
+.r-med  { background: rgba(224,138,48,0.12); color: #f0a050; border: 1px solid rgba(224,138,48,0.25); }
+.r-low  { background: rgba(29,184,122,0.12); color: #40d490; border: 1px solid rgba(29,184,122,0.25); }
+.r-dot  { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.score-chip { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; }
+.sc-h { color: #f08080; } .sc-m { color: #f0a050; } .sc-l { color: #40d490; }
+
+.view-btn { background: none; border: 1px solid var(--border); border-radius: 7px; padding: 5px 12px; font-size: 12px; font-family: 'Outfit', sans-serif; color: var(--ash); cursor: pointer; transition: all 0.2s; }
+.view-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+.empty-state { padding: 48px 20px; text-align: center; }
+.empty-icon  { font-size: 40px; opacity: 0.3; margin-bottom: 12px; }
+.empty-text  { font-size: 14px; color: var(--ash); }
+
+/* SIDE PANELS */
+.side-stack { display: flex; flex-direction: column; gap: 18px; }
+
+/* BAR CHART */
+.mini-chart { padding: 16px 20px; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.bar-row:last-child { margin-bottom: 0; }
+.bar-label { font-size: 12.5px; color: var(--ash); width: 110px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; height: 5px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(0.22,1,0.36,1); width: 0%; }
+.bar-val   { font-size: 12px; color: var(--light); width: 30px; text-align: right; flex-shrink: 0; }
+
+/* ALERTS */
+.alert-list { display: flex; flex-direction: column; }
+.alert-row  { display: flex; align-items: flex-start; gap: 11px; padding: 13px 20px; border-bottom: 1px solid var(--border); }
+.alert-row:last-child { border-bottom: none; }
+.adot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.adot.d { background: var(--danger); } .adot.w { background: var(--warn); } .adot.o { background: var(--ok); }
+.ab-title { font-size: 13px; color: var(--light); margin-bottom: 3px; line-height: 1.4; }
+.ab-time  { font-size: 11.5px; color: var(--ash); }
+
+/* TAGS */
+.tag-cloud { padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { background: var(--ink); border: 1px solid var(--border); border-radius: 7px; padding: 5px 12px; font-size: 12.5px; color: var(--ash); transition: all 0.2s; cursor: default; }
+.tag:hover { border-color: var(--border-teal); color: var(--teal); }
+
+/* ── MODAL ── */
+.overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--ink-mid); border: 1px solid var(--border-teal);
+  border-radius: 16px; width: 100%; max-width: 580px; max-height: 88vh;
+  overflow-y: auto; transform: translateY(16px);
+  transition: transform 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+.overlay.open .modal { transform: translateY(0); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.modal-head h3 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--white); }
+.modal-close { background: none; border: none; color: var(--ash); font-size: 20px; cursor: pointer; padding: 0; line-height: 1; transition: color 0.2s; }
+.modal-close:hover { color: var(--light); }
+.modal-body { padding: 24px; }
+
+.score-display { text-align: center; padding: 20px; background: var(--ink); border-radius: 12px; margin-bottom: 20px; }
+.score-big { font-family: 'Cormorant Garamond', serif; font-size: 60px; font-weight: 700; line-height: 1; }
+.score-sub { font-size: 12.5px; color: var(--ash); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 6px; }
+
+.modal-check { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+.modal-check:last-of-type { border-bottom: none; }
+.mc-left { display: flex; align-items: center; gap: 12px; }
+.mc-icon { font-size: 18px; flex-shrink: 0; }
+.mc-name   { font-size: 14px; color: var(--light); margin-bottom: 2px; }
+.mc-detail { font-size: 12px; color: var(--ash); }
+.cbadge { font-size: 11px; font-weight: 500; padding: 4px 11px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; flex-shrink: 0; }
+.cb-ok   { background: rgba(29,184,122,0.12); color: #40d490; border: 1px solid rgba(29,184,122,0.25); }
+.cb-warn { background: rgba(224,138,48,0.12); color: #f0a050; border: 1px solid rgba(224,138,48,0.25); }
+.cb-bad  { background: rgba(224,82,82,0.12);  color: #f08080; border: 1px solid rgba(224,82,82,0.25); }
+
+.verdict-box { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 500; margin-top: 16px; margin-bottom: 16px; }
+.vb-pass { background: rgba(29,184,122,0.1); border: 1px solid rgba(29,184,122,0.25); color: #40d490; }
+.vb-warn { background: rgba(224,138,48,0.1); border: 1px solid rgba(224,138,48,0.25); color: #f0a050; }
+.vb-fail { background: rgba(224,82,82,0.1);  border: 1px solid rgba(224,82,82,0.25);  color: #f08080; }
+
+.btn-dl {
+  width: 100%; background: var(--teal); color: var(--ink); border: none;
+  border-radius: 10px; padding: 13px; font-size: 14.5px; font-weight: 600;
+  font-family: 'Outfit', sans-serif; cursor: pointer; transition: all 0.22s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-dl:hover { background: #25d4ba; box-shadow: 0 6px 20px var(--teal-glow); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px)  { .kpi-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 700px)  {
+  .sidebar { display: none; } body { display: block; }
+  .content { padding: 16px; }
+  .topbar  { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar">
+  <div class="sb-top">
+    <a href="index.html" class="brand">
+      <div class="logo-box">🛡</div>
+      <div class="brand-name">Res<span>Verify</span></div>
+    </a>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active"><span class="nav-icon">📊</span>Dashboard</div>
+    <a href="upload.html" class="nav-item"><span class="nav-icon">⚡</span>New Validation</a>
+
+    <div class="nav-section">Reports</div>
+    <div class="nav-item" onclick="applyFilter('all',this)"><span class="nav-icon">📁</span>All Reports</div>
+    <div class="nav-item" onclick="applyFilter('fail',this)"><span class="nav-icon">🚩</span>Flagged</div>
+    <div class="nav-item" onclick="applyFilter('warn',this)"><span class="nav-icon">⚠️</span>Review Queue</div>
+    <div class="nav-item" onclick="applyFilter('pass',this)"><span class="nav-icon">✅</span>Cleared</div>
+
+    <div class="nav-section">Settings</div>
+    <div class="nav-item"><span class="nav-icon">⚙️</span>API Settings</div>
+    <div class="nav-item"><span class="nav-icon">👥</span>Team Access</div>
+  </nav>
+
+  <div class="sb-bottom">
+    <div class="user-chip">
+      <div class="avatar" id="sbAvatar">U</div>
+      <div>
+        <div class="user-name" id="sbName">Guest User</div>
+        <div class="user-role" id="sbRole">Validator</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()"><span>🚪</span> Sign Out</button>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-title">Dashboard</div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" type="text" placeholder="Search candidates…" oninput="doSearch(this.value)">
+      </div>
+      <a href="upload.html" class="btn-new">⚡ New Validation</a>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-head"><div class="kpi-label">Total Validations</div><div class="kpi-icon">📋</div></div>
+        <div class="kpi-num" id="kTotal">12</div>
+        <div class="kpi-sub">This month</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-head"><div class="kpi-label">Flagged</div><div class="kpi-icon">🚩</div></div>
+        <div class="kpi-num" id="kFlagged" style="color:var(--danger)">4</div>
+        <div class="kpi-sub"><b class="d">High risk</b> profiles</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-head"><div class="kpi-label">Review Queue</div><div class="kpi-icon">⚠️</div></div>
+        <div class="kpi-num" id="kWarn" style="color:var(--warn)">3</div>
+        <div class="kpi-sub">Needs manual check</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-head"><div class="kpi-label">Cleared</div><div class="kpi-icon">✅</div></div>
+        <div class="kpi-num" id="kPass" style="color:var(--ok)">5</div>
+        <div class="kpi-sub"><b>42%</b> pass rate</div>
+      </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="dash-grid">
+
+      <!-- Reports Table -->
+      <div class="card">
+        <div class="card-head">
+          <h2>Validation Reports</h2>
+          <button class="card-act" onclick="renderTable(filteredData)">↻ Refresh</button>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="applyFilter('all',this)">All</button>
+          <button class="filter-btn" onclick="applyFilter('fail',this)">Flagged</button>
+          <button class="filter-btn" onclick="applyFilter('warn',this)">Review</button>
+          <button class="filter-btn" onclick="applyFilter('pass',this)">Cleared</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Score</th>
+                <th>Risk</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Side panels -->
+      <div class="side-stack">
+
+        <!-- Fraud Breakdown -->
+        <div class="card">
+          <div class="card-head"><h2>Fraud Patterns</h2></div>
+          <div class="mini-chart">
+            <div class="bar-row"><div class="bar-label">Fake Experience</div><div class="bar-track"><div class="bar-fill" data-w="72" style="background:#E05252"></div></div><div class="bar-val">72%</div></div>
+            <div class="bar-row"><div class="bar-label">Duplicate Profile</div><div class="bar-track"><div class="bar-fill" data-w="58" style="background:#E08A30"></div></div><div class="bar-val">58%</div></div>
+            <div class="bar-row"><div class="bar-label">Fake Email</div><div class="bar-track"><div class="bar-fill" data-w="44" style="background:#D4C020"></div></div><div class="bar-val">44%</div></div>
+            <div class="bar-row"><div class="bar-label">Timeline Issues</div><div class="bar-track"><div class="bar-fill" data-w="31" style="background:#1DB87A"></div></div><div class="bar-val">31%</div></div>
+            <div class="bar-row"><div class="bar-label">Ghost Companies</div><div class="bar-track"><div class="bar-fill" data-w="19" style="background:#1DB8A0"></div></div><div class="bar-val">19%</div></div>
+          </div>
+        </div>
+
+        <!-- Recent Alerts -->
+        <div class="card">
+          <div class="card-head"><h2>Recent Alerts</h2></div>
+          <div class="alert-list">
+            <div class="alert-row"><div class="adot d"></div><div><div class="ab-title">Ghost company detected — Amit Patel</div><div class="ab-time">4 min ago</div></div></div>
+            <div class="alert-row"><div class="adot w"></div><div><div class="ab-title">Employment overlap flagged — Priya Mehta</div><div class="ab-time">22 min ago</div></div></div>
+            <div class="alert-row"><div class="adot d"></div><div><div class="ab-title">Disposable email — guerrillamail.com</div><div class="ab-time">1 hr ago</div></div></div>
+            <div class="alert-row"><div class="adot o"></div><div><div class="ab-title">Rajesh Kumar cleared — score 88/100</div><div class="ab-time">2 hr ago</div></div></div>
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="card">
+          <div class="card-head"><h2>Common Flags</h2></div>
+          <div class="tag-cloud">
+            <span class="tag">ghost-company</span>
+            <span class="tag">date-overlap</span>
+            <span class="tag">disposable-email</span>
+            <span class="tag">voip-phone</span>
+            <span class="tag">skill-inflation</span>
+            <span class="tag">duplicate-id</span>
+            <span class="tag">unverified-degree</span>
+            <span class="tag">short-tenure</span>
+          </div>
+        </div>
+
+      </div><!-- /side-stack -->
+    </div><!-- /dash-grid -->
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══════════════ MODAL ══════════════ -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 id="modalName">Report Detail</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="score-display">
+        <div class="score-big" id="modalScore">—</div>
+        <div class="score-sub">Integrity Score / 100</div>
+      </div>
+      <div id="modalChecks"></div>
+      <div class="verdict-box" id="verdictBox"></div>
+      <button class="btn-dl" onclick="downloadReport()">⬇ Download PDF Report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =============================================================
+   CONFIG
+   Set DEMO_MODE = false when Django backend is live.
+   Django endpoints documented in comments below.
+============================================================= */
+const DEMO_MODE = true;
+const BASE_URL  = 'http://localhost:8000';
+
+/* ── Auth / User ── */
+const storedUser = (() => {
+  try { return JSON.parse(sessionStorage.getItem('rv_user') || localStorage.getItem('rv_user') || 'null'); }
+  catch { return null; }
+})();
+
+const currentUser = storedUser || { first_name: 'Demo', last_name: 'User', email: 'demo@resverify.ai', role: 'HR Manager' };
+document.getElementById('sbAvatar').textContent = currentUser.first_name[0].toUpperCase();
+document.getElementById('sbName').textContent   = `${currentUser.first_name} ${currentUser.last_name}`.trim();
+document.getElementById('sbRole').textContent   = currentUser.role || 'Validator';
+
+function logout() {
+  sessionStorage.clear(); localStorage.clear();
+  window.location.href = 'login.html';
+}
+
+/* ── Demo dataset ── */
+const DEMO_REPORTS = [
+  { id:'r1', candidate:{ name:'Rahul Verma', position:'Software Engineer' }, score:28, verdict:'fail', date:'2025-03-15',
+    checks:[
+      { icon:'🔍', name:'Duplicate Scan',        status:'bad',  detail:'86% match with Profile #A-2041' },
+      { icon:'📱', name:'Phone Validation',       status:'ok',   detail:'Valid Airtel mobile, verified' },
+      { icon:'📧', name:'Email Authenticity',     status:'bad',  detail:'Disposable domain — guerrillamail.com' },
+      { icon:'📅', name:'Timeline Consistency',   status:'warn', detail:'14-month overlap (2019–2021)' },
+      { icon:'🚩', name:'Experience Fraud Model', status:'bad',  detail:'Ghost company: TechNova Solutions' },
+      { icon:'🎯', name:'Skills–Role Match',      status:'warn', detail:'Slight skill inflation detected' },
+    ]
+  },
+  { id:'r2', candidate:{ name:'Priya Mehta', position:'Data Analyst' }, score:51, verdict:'warn', date:'2025-03-14',
+    checks:[
+      { icon:'🔍', name:'Duplicate Scan',        status:'ok',   detail:'No duplicate found' },
+      { icon:'📱', name:'Phone Validation',       status:'ok',   detail:'Verified Jio mobile' },
+      { icon:'📧', name:'Email Authenticity',     status:'ok',   detail:'Valid corporate domain' },
+      { icon:'📅', name:'Timeline Consistency',   status:'warn', detail:'3-month gap unaccounted (2022)' },
+      { icon:'🚩', name:'Experience Fraud Model', status:'warn', detail:'Inflated title at previous role' },
+      { icon:'🎯', name:'Skills–Role Match',      status:'ok',   detail:'Skills consistent with role' },
+    ]
+  },
+  { id:'r3', candidate:{ name:'Ankit Singh', position:'DevOps Engineer' }, score:82, verdict:'pass', date:'2025-03-14',
+    checks:[
+      { icon:'🔍', name:'Duplicate Scan',        status:'ok',  detail:'No duplicate found' },
+      { icon:'📱', name:'Phone Validation',       status:'ok',  detail:'Valid BSNL mobile' },
+      { icon:'📧', name:'Email Authenticity',     status:'ok',  detail:'Valid personal domain' },
+      { icon:'📅', name:'Timeline Consistency',   status:'ok',  detail:'Consistent timeline, no overlaps' },
+      { icon:'🚩', name:'Experience Fraud Model', status:'ok',  detail:'All employers verified' },
+      { icon:'🎯', name:'Skills–Role Match',      status:'ok',  detail:'Strong skills–role alignment' },
+    ]
+  },
+  { id:'r4', candidate:{ name:'Sunita Rao', position:'Product Manager' }, score:35, verdict:'fail', date:'2025-03-13',
+    checks:[
+      { icon:'🔍', name:'Duplicate Scan',        status:'bad',  detail:'74% match with Profile #C-3301' },
+      { icon:'📱', name:'Phone Validation',       status:'warn', detail:'VoIP number detected' },
+      { icon:'📧', name:'Email Authenticity',     status:'bad',  detail:'Temp mail service detected' },
+      { icon:'📅', name:'Timeline Consistency',   status:'ok',   detail:'Timeline looks consistent' },
+      { icon:'🚩', name:'Experience Fraud Model', status:'bad',  detail:'Two unregistered companies' },
+      { icon:'🎯', name:'Skills–Role Match',      status:'warn', detail:'Skills partially match role' },
+    ]
+  },
+  { id:'r5', candidate:{ name:'Vikas Kumar', position:'HR Executive' }, score:74, verdict:'pass', date:'2025-03-13',
+    checks:[
+      { icon:'🔍', name:'Duplicate Scan',        status:'ok', detail:'No duplicate found' },
+      { icon:'📱', name:'Phone Validation',       status:'ok', detail:'Valid Vodafone mobile' },
+      { icon:'📧', name:'Email Authenticity',     status:'ok', detail:'Valid Gmail account' },
+      { icon:'📅', name:'Timeline Consistency',   status:'ok', detail:'Clean employment history' },
+      { icon:'🚩', name:'Experience Fraud Model', status:'ok', detail:'Low fraud probability: 8%' },
+      { icon:'🎯', name:'Skills–Role Match',      status:'ok', detail:'Good skills–role alignment' },
+    ]
+  },
+  { id:'r6', candidate:{ name:'Deepa Nair', position:'Business Analyst' }, score:44, verdict:'warn', date:'2025-03-12',
+    checks:[
+      { icon:'🔍', name:'Duplicate Scan',        status:'ok',   detail:'No duplicate' },
+      { icon:'📱', name:'Phone Validation',       status:'ok',   detail:'Valid mobile' },
+      { icon:'📧', name:'Email Authenticity',     status:'ok',   detail:'Valid domain' },
+      { icon:'📅', name:'Timeline Consistency',   status:'warn', detail:'Overlapping freelance periods' },
+      { icon:'🚩', name:'Experience Fraud Model', status:'warn', detail:'One employer unverifiable' },
+      { icon:'🎯', name:'Skills–Role Match',      status:'ok',   detail:'Skills match well' },
+    ]
+  },
+  { id:'r7', candidate:{ name:'Amit Patel', position:'ML Engineer' }, score:19, verdict:'fail', date:'2025-03-12',
+    checks:[
+      { icon:'🔍', name:'Duplicate Scan',        status:'bad',  detail:'91% match with Profile #B-8810' },
+      { icon:'📱', name:'Phone Validation',       status:'bad',  detail:'Invalid number format' },
+      { icon:'📧', name:'Email Authenticity',     status:'bad',  detail:'Fake domain, no MX records' },
+      { icon:'📅', name:'Timeline Consistency',   status:'bad',  detail:'22-month overlap detected' },
+      { icon:'🚩', name:'Experience Fraud Model', status:'bad',  detail:'3 ghost companies detected' },
+      { icon:'🎯', name:'Skills–Role Match',      status:'warn', detail:'Major skill inflation' },
+    ]
+  },
+  { id:'r8', candidate:{ name:'Rajesh Kumar', position:'Backend Developer' }, score:88, verdict:'pass', date:'2025-03-11',
+    checks:[
+      { icon:'🔍', name:'Duplicate Scan',        status:'ok', detail:'No duplicate' },
+      { icon:'📱', name:'Phone Validation',       status:'ok', detail:'Verified Airtel' },
+      { icon:'📧', name:'Email Authenticity',     status:'ok', detail:'Valid company email' },
+      { icon:'📅', name:'Timeline Consistency',   status:'ok', detail:'Perfect timeline' },
+      { icon:'🚩', name:'Experience Fraud Model', status:'ok', detail:'Very low risk: 4%' },
+      { icon:'🎯', name:'Skills–Role Match',      status:'ok', detail:'Excellent match' },
+    ]
+  },
+];
+
+let allReports      = [];
+let filteredData    = [];
+let activeFilter    = 'all';
+let activeReport    = null;
+
+/* ── Load data ── */
+async function loadReports() {
+  if (DEMO_MODE) {
+    allReports   = DEMO_REPORTS;
+    filteredData = allReports;
+    renderTable(allReports);
+    return;
+  }
+
+  /* Django endpoint:
+     GET /api/reports/?filter=all
+     Headers: Authorization: Token <token>
+     Returns: { stats:{total,flagged,warn,pass}, reports:[...] }
+
+     MongoDB query (djongo/mongoengine):
+       Validation.objects.filter(user=request.user).order_by('-created_at')
+  */
+  try {
+    const token = sessionStorage.getItem('rv_token') || localStorage.getItem('rv_token');
+    const res   = await fetch(`${BASE_URL}/api/reports/?filter=${activeFilter}`, {
+      headers: { 'Authorization': `Token ${token}` }
+    });
+    if (!res.ok) throw new Error();
+    const data   = await res.json();
+    allReports   = data.reports;
+    filteredData = allReports;
+    renderTable(allReports);
+    updateKPIs(data.stats);
+  } catch {
+    allReports   = DEMO_REPORTS;
+    filteredData = DEMO_REPORTS;
+    renderTable(DEMO_REPORTS);
+  }
+}
+
+/* ── Filter ── */
+function applyFilter(filter, el) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (el && el.classList.contains('filter-btn')) el.classList.add('active');
+  filteredData = filter === 'all' ? allReports : allReports.filter(r => r.verdict === filter);
+  renderTable(filteredData);
+}
+
+function doSearch(q) {
+  const lq = q.toLowerCase();
+  const base = activeFilter === 'all' ? allReports : allReports.filter(r => r.verdict === activeFilter);
+  filteredData = lq ? base.filter(r => r.candidate.name.toLowerCase().includes(lq) || (r.candidate.position||'').toLowerCase().includes(lq)) : base;
+  renderTable(filteredData);
+}
+
+function updateKPIs(s) {
+  document.getElementById('kTotal').textContent   = s.total;
+  document.getElementById('kFlagged').textContent = s.flagged;
+  document.getElementById('kWarn').textContent    = s.warn;
+  document.getElementById('kPass').textContent    = s.pass;
+}
+
+/* ── Render table ── */
+function riskPill(v) {
+  const m = { fail:'<div class="risk-pill r-high"><span class="r-dot"></span>High</div>', warn:'<div class="risk-pill r-med"><span class="r-dot"></span>Medium</div>', pass:'<div class="risk-pill r-low"><span class="r-dot"></span>Low</div>' };
+  return m[v] || m.warn;
+}
+function scClass(s) { return s < 45 ? 'sc-h' : s < 70 ? 'sc-m' : 'sc-l'; }
+function fmtDate(d) { return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); }
+
+function renderTable(data) {
+  const tb = document.getElementById('reportsTbody');
+  if (!data.length) {
+    tb.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No reports found.</div></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = data.map(r => `
+    <tr onclick="openModal('${r.id}')">
+      <td><div class="td-name">${r.candidate.name}</div><div class="td-pos">${r.candidate.position || '—'}</div></td>
+      <td><span class="score-chip ${scClass(r.score)}">${r.score}</span></td>
+      <td>${riskPill(r.verdict)}</td>
+      <td style="color:var(--ash);font-size:12.5px">${fmtDate(r.date)}</td>
+      <td><button class="view-btn" onclick="event.stopPropagation();openModal('${r.id}')">View</button></td>
+    </tr>`).join('');
+}
+
+/* ── Modal ── */
+function openModal(id) {
+  activeReport = allReports.find(r => r.id === id);
+  if (!activeReport) return;
+  const r = activeReport;
+
+  document.getElementById('modalName').textContent = r.candidate.name;
+  const sn = document.getElementById('modalScore');
+  sn.textContent = r.score;
+  sn.className   = 'score-big ' + scClass(r.score);
+
+  const statusIc = { ok:'✓', warn:'⚠', bad:'✗' };
+  const badgeCl  = { ok:'cb-ok', warn:'cb-warn', bad:'cb-bad' };
+  document.getElementById('modalChecks').innerHTML = (r.checks || []).map(c => `
+    <div class="modal-check">
+      <div class="mc-left">
+        <div class="mc-icon">${c.icon}</div>
+        <div><div class="mc-name">${c.name}</div><div class="mc-detail">${c.detail}</div></div>
+      </div>
+      <span class="cbadge ${badgeCl[c.status]}">${statusIc[c.status]} ${c.status.toUpperCase()}</span>
+    </div>`).join('');
+
+  const vb = document.getElementById('verdictBox');
+  const verdicts = {
+    pass: { cls:'vb-pass', msg:'✓ Resume passed all integrity checks — Low fraud risk.' },
+    warn: { cls:'vb-warn', msg:'⚠ Moderate risk detected — Manual review recommended.' },
+    fail: { cls:'vb-fail', msg:'✗ High fraud risk — Multiple critical flags raised.' },
+  };
+  const v = verdicts[r.verdict] || verdicts.warn;
+  vb.className   = 'verdict-box ' + v.cls;
+  vb.textContent = v.msg;
+
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('overlay')) {
+    document.getElementById('overlay').classList.remove('open');
+  }
+}
+
+function downloadReport() {
+  /* Django endpoint: GET /api/reports/<id>/pdf/
+     Returns PDF file as attachment
+     MongoDB: fetches full validation document by ObjectId */
+  if (!DEMO_MODE && activeReport) {
+    const token = sessionStorage.getItem('rv_token') || localStorage.getItem('rv_token');
+    window.open(`${BASE_URL}/api/reports/${activeReport.id}/pdf/?token=${token}`, '_blank');
+  } else {
+    alert('PDF download requires the Django backend. Connect your backend and set DEMO_MODE = false.');
+  }
+}
+
+/* ── Bar chart animate ── */
+function animateBars() {
+  document.querySelectorAll('.bar-fill').forEach(el => {
+    setTimeout(() => { el.style.width = el.dataset.w + '%'; }, 300);
+  });
+}
+
+/* ── Init ── */
+loadReports();
+animateBars();
+</script>
+</body>
+</html>
